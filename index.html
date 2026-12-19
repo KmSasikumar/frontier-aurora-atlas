@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora Atlas — Interactive Night-Sky Journey Planner</title>
+<meta name="description" content="I built Aurora Atlas to plan a northern-lights journey: explore destinations, score your aurora chances, build an itinerary and pack for the cold.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to destinations</a>
+<header class="nav" aria-label="Primary">
+  <a class="brand" href="#top">✦ Aurora Atlas</a>
+  <nav>
+    <a href="#explorer">Destinations</a>
+    <a href="#calculator">Probability</a>
+    <a href="#itinerary">My itinerary <span id="navCount" class="badge" aria-label="stops in itinerary">0</span></a>
+    <a href="#packing">Packing</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="eyebrow">The Frontier · Frontend Challenge · Solo build</p>
+    <h1>Chase the lights.<br><span class="grad">Plan it like a scientist.</span></h1>
+    <p class="lede">I built Aurora Atlas to turn “someday I’ll see the northern lights” into a real plan — honest probabilities, a route you can reorder, and a packing list that respects −20&nbsp;°C.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#explorer">Explore destinations</a>
+      <a class="btn ghost" href="#calculator">Score my chances</a>
+    </div>
+    <dl class="stats" aria-label="Atlas statistics">
+      <div><dt><span class="counter" data-target="9">0</span></dt><dd>destinations mapped</dd></div>
+      <div><dt><span class="counter" data-target="93">0</span>%</dt><dd>best clear-night odds</dd></div>
+      <div><dt><span class="counter" data-target="2">0</span></dt><dd>hemispheres covered</dd></div>
+      <div><dt><span class="counter" data-target="100">0</span>%</dt><dd>works offline, no build step</dd></div>
+    </dl>
+  </div>
+  <a class="scroll-hint" href="#explorer" aria-label="Scroll to destinations">↓</a>
+</section>
+
+<main>
+<section id="explorer" class="section reveal">
+  <h2>Destination explorer</h2>
+  <p class="sub">Filter by region, season and budget — or search “igloo”, “hot springs”, “dark sky”. Every card shows my estimated clear-night aurora probability for its best months.</p>
+  <form class="filters" id="filters" aria-label="Filter destinations">
+    <label>Search <input type="search" id="q" placeholder="Search places & highlights…" autocomplete="off"></label>
+    <label>Region <select id="region"><option>All</option><option>Europe</option><option>North America</option><option>Arctic</option><option>Oceania</option></select></label>
+    <label>Season <select id="season"><option>All</option><option>Autumn</option><option>Winter</option><option>Spring</option></select></label>
+    <label>Budget <select id="budget"><option>All</option><option>Budget</option><option>Mid</option><option>Premium</option></select></label>
+    <label>Sort <select id="sort">
+      <option value="probability">Aurora probability</option>
+      <option value="costAsc">Cost: low → high</option>
+      <option value="costDesc">Cost: high → low</option>
+      <option value="latitude">Latitude (most polar)</option>
+      <option value="name">Name A–Z</option>
+    </select></label>
+  </form>
+  <p id="resultCount" class="result-count" role="status" aria-live="polite"></p>
+  <div id="cards" class="cards"></div>
+  <p id="empty" class="empty" hidden>No destination matches those filters yet — try widening the season or clearing the search.</p>
+</section>
+
+<section id="calculator" class="section reveal">
+  <h2>Aurora probability calculator</h2>
+  <p class="sub">My model is deliberately explainable, not magic: distance from the auroral oval (~67° latitude), seasonal darkness, and cloud cover. Drag the sliders and watch each factor move.</p>
+  <div class="calc-grid">
+    <div class="panel">
+      <label class="slider">Month <output id="monthOut" for="month"></output>
+        <input type="range" id="month" min="1" max="12" step="1" value="1"></label>
+      <label class="slider">Latitude <output id="latOut" for="lat"></output>
+        <input type="range" id="lat" min="-60" max="80" step="1" value="69"></label>
+      <label class="slider">Cloud cover <output id="cloudOut" for="cloud"></output>
+        <input type="range" id="cloud" min="0" max="100" step="5" value="20"></label>
+      <div class="presets" role="group" aria-label="Try a preset">
+        <button type="button" class="chip" data-preset="1,69,10">Tromsø in January</button>
+        <button type="button" class="chip" data-preset="7,-47,15">Stewart Island in July</button>
+        <button type="button" class="chip" data-preset="6,13,40">Bengaluru in June</button>
+      </div>
+    </div>
+    <div class="panel score-panel" aria-live="polite">
+      <div class="ring" id="ring" role="img" aria-label="Aurora probability score">
+        <span id="scoreNum">–</span><small>/ 100</small>
+      </div>
+      <p id="scoreLabel" class="score-label"></p>
+      <ul id="factors" class="factors"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="itinerary" class="section reveal">
+  <h2>My itinerary</h2>
+  <p class="sub">Add stops from the explorer, reorder them, and I’ll total the days, estimated cost and your combined chance of at least one great night. Saved automatically in your browser — reload and it’s still here.</p>
+  <div class="itin-grid">
+    <ol id="stops" class="stops"></ol>
+    <aside class="panel totals" aria-live="polite">
+      <h3>Trip estimate</h3>
+      <dl>
+        <div><dt>Stops</dt><dd id="tCount">0</dd></div>
+        <div><dt>Total days</dt><dd id="tDays">0</dd></div>
+        <div><dt>Estimated cost</dt><dd id="tCost">$0</dd></div>
+        <div><dt>Chance of ≥1 great night</dt><dd id="tChance">0%</dd></div>
+      </dl>
+      <p class="fine">Estimate = ideal days × typical daily cost (stay, food, local tours). Flights excluded — I’d rather be honest than precise-looking.</p>
+      <button type="button" id="clearStops" class="btn ghost small">Clear itinerary</button>
+    </aside>
+  </div>
+  <p id="itinEmpty" class="empty">No stops yet. Tap “＋ Add to itinerary” on any destination above and your route appears here.</p>
+</section>
+
+<section id="packing" class="section reveal">
+  <h2>Cold-night packing checklist</h2>
+  <p class="sub">Aurora watching is standing still in the dark at −15&nbsp;°C. This is the list I’d actually pack — progress is saved in your browser.</p>
+  <div class="progress" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="packBarWrap">
+    <div id="packBar"></div><span id="packPct">0% packed</span>
+  </div>
+  <ul id="packList" class="pack"></ul>
+</section>
+
+<section class="section reveal about">
+  <h2>How I built this</h2>
+  <p>Pure HTML, CSS and vanilla JavaScript — no framework, no build step, so it loads instantly and works offline. All the maths (filtering, probability, itinerary totals) lives in a separate <code>logic.js</code> that I unit-test with Node’s built-in test runner, and the starfield/aurora hero is a hand-drawn <code>&lt;canvas&gt;</code> animation that respects <code>prefers-reduced-motion</code>.</p>
+</section>
+</main>
+
+<footer>
+  <p>✦ Aurora Atlas — I designed and built this solo for The Frontier frontend challenge, 19 December 2026.</p>
+  <p class="fine">Probabilities are my planning estimates from latitude, season and typical cloud cover — always check a live space-weather forecast before a real trip.</p>
+</footer>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button type="button" id="modalClose" class="modal-close" aria-label="Close details">✕</button>
+    <div id="modalArt" class="modal-art" aria-hidden="true"></div>
+    <div class="modal-body">
+      <h3 id="modalTitle"></h3>
+      <p id="modalTag" class="tagline"></p>
+      <p id="modalDesc"></p>
+      <div class="meter-wrap">
+        <span>Aurora probability (best months)</span>
+        <div class="meter"><div id="modalMeter"></div></div>
+        <strong id="modalProb"></strong>
+      </div>
+      <p><strong>Best months:</strong> <span id="modalMonths"></span></p>
+      <p><strong>Latitude:</strong> <span id="modalLat"></span> · <strong>Typical cost:</strong> <span id="modalCost"></span>/day · <strong>Ideal stay:</strong> <span id="modalDays"></span> days</p>
+      <ul id="modalHighlights" class="highlights"></ul>
+      <button type="button" id="modalAdd" class="btn primary">＋ Add to itinerary</button>
+    </div>
+  </div>
+</div>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
