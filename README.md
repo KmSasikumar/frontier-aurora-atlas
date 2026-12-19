@@ -59,3 +59,8 @@ Beyond unit tests, I drove the real page in headless Chromium: 9 cards render, s
 I built this with AI assistance, as the challenge window allowed: I used **Kiro-style spec-driven development** (see `KIRO-SPEC.md` — requirements, design, task list written before code), **Google Stitch** for design direction/critique of the aurora visual language, and **Codex / Muse** for code generation and review. I directed the product decisions, verified everything with tests and a real browser run, and I can explain every part of the codebase.
 
 — Sasi Kumar Yadav, full-stack developer (Vellore Institute of Technology, class of 2026)
+
+## Tools I used
+- **Google Stitch:** Aurora Atlas design: https://stitch.google.com/projects/1305902617831258762
+- **Kiro:** Build-with-spec session: https://app.kiro.dev/session/5219c77e-f52e-4e97-b0ae-18ea22a8e63f
+- **Codex / Muse:** build, tests (9/9), headless verification.
